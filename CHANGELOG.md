@@ -13,13 +13,13 @@ and not just for the sake of keeping the version numbers in sync.
 - The overload of `getMajorityLineCheckpoints` without a `SeatLayout` parameter
 - The `rowThickness` field of the `MajorityLineCheckpoints` object
 
-## (svg) 5.2.1 - Unreleased
+## (svg) 5.2.1 - 2026-11-29
 
 ### Technical
 
 - Use the matching version of the core package and new calculations for the majority line (with the same results).
 
-## (core) 5.2.1 - Unreleased
+## (core) 5.2.1 - 2026-11-29
 
 ### Added
 
