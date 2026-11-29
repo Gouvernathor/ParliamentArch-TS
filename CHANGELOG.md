@@ -1,6 +1,9 @@
 # Changelog
 
-This project adheres to [Semantic Versioning](https://semver.org/).
+This project adheres to [Semantic Versioning](https://semver.org/) for the sub-packages,
+except that increments may skip values (for instance : 2.1.0 -> 2.3.1), in order to favor synchronicity of version numbers across sub-packages.
+That being said, a minor or major version increment in one sub-package is only done when the changes in that sub-package are significant enough to warrant it,
+and not just for the sake of keeping the version numbers in sync.
 
 ## (core) Unreleased major
 
