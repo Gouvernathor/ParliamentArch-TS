@@ -15,11 +15,11 @@ const DEFAULT_SPAN_ANGLE = 180;
  * 1 = (2*nRows - 1) *rowThickness
  * rowThickness = 1 / (2*nRows -1)
  */
-export function getRowThickness(nRows: number): number {
+function getRowThickness(nRows: number): number {
     return 1 / (2*nRows - 1);
 }
 
-export function getMaxSeatRadius(nRows: number): number {
+function getMaxSeatRadius(nRows: number): number {
     return getRowThickness(nRows) / 2;
 }
 
@@ -48,7 +48,7 @@ function getNSeats(rowArcRadius: number, maxSeatRadius: number, radianSpanAngle:
  * @param rowThickness as returned by getRowThickness
  * @returns the radius of the circle crossing the center of each seat in the row
  */
-export function getRowArcRadius(rowIdx: number, rowThickness: number) {
+function getRowArcRadius(rowIdx: number, rowThickness: number) {
     return .5 + rowIdx * rowThickness;
 }
 
@@ -58,7 +58,7 @@ export function getRowArcRadius(rowIdx: number, rowThickness: number) {
  * @returns an array of number of seats per row, from inner to outer.
  * The length of the array is nRows.
  */
-export function getRowsFromNRows(nRows: number, spanAngle = DEFAULT_SPAN_ANGLE): number[] {
+function getRowsFromNRows(nRows: number, spanAngle = DEFAULT_SPAN_ANGLE): number[] {
     const thic = getRowThickness(nRows);
     const maxSeatRadius = thic / 2;
     const radianSpanAngle = Math.PI * spanAngle / 180;
@@ -71,13 +71,22 @@ export function getRowsFromNRows(nRows: number, spanAngle = DEFAULT_SPAN_ANGLE):
 /**
  * Returns the minimal number of rows necessary to contain nSeats seats.
  */
-export function getNRowsFromNSeats(nSeats: number, spanAngle = DEFAULT_SPAN_ANGLE): number {
+function getNRowsFromNSeats(nSeats: number, spanAngle = DEFAULT_SPAN_ANGLE): number {
     let nRows = 1;
     while (getRowsFromNRows(nRows, spanAngle).reduce((a, b) => a + b, 0) < nSeats) {
         nRows++;
     }
     return nRows;
 }
+
+// legacy exports
+export {
+    getRowThickness,
+    getMaxSeatRadius,
+    getRowArcRadius,
+    getRowsFromNRows,
+    getNRowsFromNSeats,
+};
 
 /**
  * @deprecated formerly an enum, prefer using the strings directly
