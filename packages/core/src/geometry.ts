@@ -202,10 +202,18 @@ export function getSeatLayout(
         spanAngle = DEFAULT_SPAN_ANGLE,
     }: Partial<Readonly<GetSeatCentersOptions>> = {},
 ): SeatLayout {
-    const nRows = Math.max(minNRows, getNRowsFromNSeats(nSeats, spanAngle));
-    const maxedRows = getRowsFromNRows(nRows, spanAngle);
+    const maxedRows = getMaxedRows(minNRows, nSeats, spanAngle);
     const [ maxSeatRadius, rows ] = getActualRows(nSeats, maxedRows, fillingStrategy);
     return { rows, maxSeatRadius, spanAngle };
+}
+
+function getMaxedRows(minNRows: number, nSeats: number, spanAngle = DEFAULT_SPAN_ANGLE): readonly number[] {
+    let nRows = Math.max(minNRows, 1);
+    let rows = getRowsFromNRows(nRows, spanAngle);
+    while (rows.reduce((a, b) => a + b, 0) < nSeats) {
+        rows = getRowsFromNRows(++nRows, spanAngle);
+    }
+    return rows;
 }
 
 function getActualRows(
