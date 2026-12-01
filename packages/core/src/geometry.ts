@@ -94,7 +94,7 @@ export function getSeatLayout(
     if (fillingStrategy === "isotropic") {
         return getIsotropicLayout(nSeats, minNRows, spanAngle);
     }
-    return getClassicLayout(minNRows, nSeats, spanAngle, fillingStrategy);
+    return getClassicLayout(nSeats, minNRows, spanAngle, fillingStrategy);
 }
 
 /**
