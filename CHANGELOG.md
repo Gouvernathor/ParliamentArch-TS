@@ -7,6 +7,10 @@ and not just for the sake of keeping the version numbers in sync.
 
 ## (core) Unreleased major
 
+### Added
+
+- The `"isotropic"` filling strategy, which spaces the rows about as far apart as neighboring seats in a row.
+
 ### Removed
 
 - The FillingStrategy runtime object, relegated to a type only
