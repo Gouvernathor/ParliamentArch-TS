@@ -44,7 +44,9 @@ export function getIsotropicLayout(
 
     const candidateLayouts: readonly IsotropicLayout[] = Array.from(generateIsotropicLayouts(nSeats, seatStep, radianSpanAngle));
     // if minNRows is more rows than the seats can fill, use the most rows they can
-    const allowedLayouts = candidateLayouts.slice(Math.min(Math.max(minNRows, 1), candidateLayouts.length) - 1);
+    const allowedLayouts = minNRows ?
+        candidateLayouts :
+        candidateLayouts.slice(Math.min(Math.max(minNRows, 1), candidateLayouts.length) - 1);
     // if every allowed number of rows is cramped, choose among all of them
     const uncrampedLayouts = allowedLayouts.filter(rows =>
         rows.radii[0]! - rows.maxSeatRadius >= ISOTROPIC_MIN_INNER_EDGE_RADIUS);
