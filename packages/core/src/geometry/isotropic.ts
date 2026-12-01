@@ -31,21 +31,18 @@ interface IsotropicLayout {
  * row is closest to ISOTROPIC_TARGET_INNER_ROW_RADIUS, among those that
  * respect ISOTROPIC_MIN_INNER_EDGE_RADIUS.
  */
-export function getIsotropicLayout(nSeats: number, minNRows: number, spanAngle: number): SeatLayout {
+export function getIsotropicLayout(
+    nSeats: number,
+    minNRows: number,
+    spanAngle: number,
+): SeatLayout {
     if (nSeats === 0) {
         return { rows: [{ idx: 0, radius: ISOTROPIC_TARGET_INNER_ROW_RADIUS, nSeats: 0 }], maxSeatRadius: .5, spanAngle };
     }
     const radianSpanAngle = Math.PI * spanAngle / 180;
     const seatStep = getSeatStep(radianSpanAngle);
 
-    const candidateLayouts: IsotropicLayout[] = [];
-    for (let nRows = 1; ; nRows++) {
-        const layout = generateIsotropicLayout(nSeats, nRows, seatStep, radianSpanAngle);
-        if (layout === null) {
-            break;
-        }
-        candidateLayouts.push(layout);
-    }
+    const candidateLayouts: readonly IsotropicLayout[] = Array.from(generateIsotropicLayouts(nSeats, seatStep, radianSpanAngle));
     // if minNRows is more rows than the seats can fill, use the most rows they can
     const allowedLayouts = candidateLayouts.slice(Math.min(Math.max(minNRows, 1), candidateLayouts.length) - 1);
     // if every allowed number of rows is cramped, choose among all of them
@@ -76,6 +73,20 @@ function getSeatStep(radianSpanAngle: number): number {
     return wholeStep >= 1 && Math.abs(radianSpanAngle / wholeStep - 1) <= ISOTROPIC_STEP_SNAP_TOLERANCE ?
         wholeStep :
         radianSpanAngle;
+}
+
+function *generateIsotropicLayouts(
+    nSeats: number,
+    seatStep: number,
+    radianSpanAngle: number,
+) {
+    let nRows = 1;
+    while (true) {
+        const layout = generateIsotropicLayout(nSeats, nRows, seatStep, radianSpanAngle);
+        if (layout === null) return;
+        yield layout;
+        nRows++;
+    }
 }
 
 /**
