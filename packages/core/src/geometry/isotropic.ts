@@ -118,7 +118,9 @@ function generateIsotropicLayout(
     // rowToSeats puts n seats of radius r on a row of radius R an angle (θ - 2α) / (n-1) apart, with α = asin(r/R),
     // so they don't overlap if R sin((θ - 2α) / (2(n-1))) ≥ R sin α, that is if r ≤ R sin(θ / 2n)
     const maxSeatRadius = Math.min(gap / 2, ...radii.map((radius, i) =>
-        nSeatsPerRow[i]! > 1 ? radius * Math.sin(radianSpanAngle / (2 * nSeatsPerRow[i]!)) : radius));
+        nSeatsPerRow[i]! > 1 ?
+            radius * Math.sin(radianSpanAngle / (2 * nSeatsPerRow[i]!)) :
+            radius));
     return { radii, nSeats: nSeatsPerRow, maxSeatRadius };
 }
 
