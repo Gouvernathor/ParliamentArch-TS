@@ -99,7 +99,7 @@ export type ClassicFillingStrategy =
 
 export function getClassicLayout(
     nSeats: number,
-    minNRows: number,
+    minNRows: number|undefined,
     spanAngle: number,
     fillingStrategy: ClassicFillingStrategy,
 ): SeatLayout {
@@ -110,10 +110,10 @@ export function getClassicLayout(
 
 function getMaxedRows(
     nSeats: number,
-    minNRows: number,
+    minNRows: number|undefined,
     spanAngle: number,
 ): readonly number[] {
-    let nRows = Math.max(minNRows, 1);
+    let nRows = minNRows || 1;
     let rows = getRowsFromNRows(nRows, spanAngle);
     while (rows.reduce((a, b) => a + b, 0) < nSeats) {
         rows = getRowsFromNRows(++nRows, spanAngle);
