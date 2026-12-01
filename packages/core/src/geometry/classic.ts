@@ -1,4 +1,4 @@
-import { DEFAULT_SPAN_ANGLE, type Row } from "./base.js";
+import { DEFAULT_SPAN_ANGLE, type Row, type SeatLayout } from "./base.js";
 
 /**
  * Returns the thickness of a row in the same unit as the coordinates.
@@ -97,7 +97,22 @@ export type ClassicFillingStrategy =
     | "outer_priority"
 ;
 
-export function getMaxedRows(minNRows: number, nSeats: number, spanAngle = DEFAULT_SPAN_ANGLE): readonly number[] {
+export function getClassicLayout(
+    nSeats: number,
+    minNRows: number,
+    spanAngle: number,
+    fillingStrategy: ClassicFillingStrategy,
+): SeatLayout {
+    const maxedRows = getMaxedRows(nSeats, minNRows, spanAngle);
+    const [maxSeatRadius, rows] = getActualRows(nSeats, maxedRows, fillingStrategy);
+    return { rows, maxSeatRadius, spanAngle };
+}
+
+function getMaxedRows(
+    nSeats: number,
+    minNRows: number,
+    spanAngle: number,
+): readonly number[] {
     let nRows = Math.max(minNRows, 1);
     let rows = getRowsFromNRows(nRows, spanAngle);
     while (rows.reduce((a, b) => a + b, 0) < nSeats) {
@@ -106,10 +121,11 @@ export function getMaxedRows(minNRows: number, nSeats: number, spanAngle = DEFAU
     return rows;
 }
 
-export function getActualRows(
+function getActualRows(
     nSeats: number,
     maxedRows: readonly number[],
-    fillingStrategy: ClassicFillingStrategy): readonly [maxSeatRadius: number, readonly Row[]] {
+    fillingStrategy: ClassicFillingStrategy,
+): readonly [maxSeatRadius: number, readonly Row[]] {
     let startingRow, seatsOnStartingRow;
     switch (fillingStrategy) {
         case "default":
