@@ -1,3 +1,5 @@
+// default angle, in degrees, coming from the rightmost seats through the center to the leftmost seats
+export const DEFAULT_SPAN_ANGLE = 180;
 
 export interface Row {
     readonly idx: number;
