@@ -20,7 +20,7 @@ const ISOTROPIC_MIN_INNER_EDGE_RADIUS = .15;
 /**
  * Rows from inner to outer, and the largest seat radius that fits.
  */
-interface IsotropicRows {
+interface IsotropicLayout {
     readonly radii: readonly number[];
     readonly nSeats: readonly number[];
     readonly maxSeatRadius: number;
@@ -38,25 +38,28 @@ export function getIsotropicLayout(nSeats: number, minNRows: number, spanAngle: 
     const radianSpanAngle = Math.PI * spanAngle / 180;
     const seatStep = getSeatStep(radianSpanAngle);
 
-    const candidateRows: IsotropicRows[] = [];
+    const candidateLayouts: IsotropicLayout[] = [];
     for (let nRows = 1; ; nRows++) {
-        const rows = getIsotropicRows(nSeats, nRows, seatStep, radianSpanAngle);
-        if (rows === null) {
+        const layout = generateIsotropicLayout(nSeats, nRows, seatStep, radianSpanAngle);
+        if (layout === null) {
             break;
         }
-        candidateRows.push(rows);
+        candidateLayouts.push(layout);
     }
     // if minNRows is more rows than the seats can fill, use the most rows they can
-    const allowedRows = candidateRows.slice(Math.min(Math.max(minNRows, 1), candidateRows.length) - 1);
+    const allowedLayouts = candidateLayouts.slice(Math.min(Math.max(minNRows, 1), candidateLayouts.length) - 1);
     // if every allowed number of rows is cramped, choose among all of them
-    const uncrampedRows = allowedRows.filter(rows => rows.radii[0]! - rows.maxSeatRadius >= ISOTROPIC_MIN_INNER_EDGE_RADIUS);
-    const distanceToTarget = ({ radii }: IsotropicRows) => Math.abs(radii[0]! - ISOTROPIC_TARGET_INNER_ROW_RADIUS);
-    const chosenRows = (uncrampedRows.length ? uncrampedRows : allowedRows)
+    const uncrampedLayouts = allowedLayouts.filter(rows =>
+        rows.radii[0]! - rows.maxSeatRadius >= ISOTROPIC_MIN_INNER_EDGE_RADIUS);
+    const distanceToTarget = ({ radii }: IsotropicLayout) =>
+        Math.abs(radii[0]! - ISOTROPIC_TARGET_INNER_ROW_RADIUS);
+    const chosenLayout = (uncrampedLayouts.length ? uncrampedLayouts : allowedLayouts)
         .reduce((best, rows) => distanceToTarget(rows) < distanceToTarget(best) ? rows : best);
 
     return {
-        rows: chosenRows.radii.map((radius, idx) => ({ idx, radius, nSeats: chosenRows.nSeats[idx]! })),
-        maxSeatRadius: chosenRows.maxSeatRadius,
+        rows: chosenLayout.radii.map((radius, idx) =>
+            ({ idx, radius, nSeats: chosenLayout.nSeats[idx]! })),
+        maxSeatRadius: chosenLayout.maxSeatRadius,
         spanAngle,
     };
 }
@@ -71,7 +74,8 @@ export function getIsotropicLayout(nSeats: number, minNRows: number, spanAngle: 
 function getSeatStep(radianSpanAngle: number): number {
     const wholeStep = Math.round(radianSpanAngle);
     return wholeStep >= 1 && Math.abs(radianSpanAngle / wholeStep - 1) <= ISOTROPIC_STEP_SNAP_TOLERANCE ?
-        wholeStep : radianSpanAngle;
+        wholeStep :
+        radianSpanAngle;
 }
 
 /**
@@ -82,7 +86,12 @@ function getSeatStep(radianSpanAngle: number): number {
  * and the leftover seats are squeezed into the outermost rows.
  * @returns null if there are several rows and the innermost would hold fewer than two seats.
  */
-function getIsotropicRows(nSeats: number, nRows: number, seatStep: number, radianSpanAngle: number): IsotropicRows|null {
+function generateIsotropicLayout(
+    nSeats: number,
+    nRows: number,
+    seatStep: number,
+    radianSpanAngle: number,
+): IsotropicLayout|null {
     const innerShare = nSeats / nRows - seatStep * (nRows - 1) / 2;
     const innerRowShare = Number.isInteger(seatStep) ? Math.floor(innerShare) : innerShare;
     const innerRadiusOverGap = (innerRowShare - 1) / seatStep + 1 / radianSpanAngle;
