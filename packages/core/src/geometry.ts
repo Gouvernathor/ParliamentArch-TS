@@ -1,5 +1,5 @@
 import { type SeatLayout, type Row, DEFAULT_SPAN_ANGLE } from "./geometry/base.js";
-import * as classic from "./geometry/classic.js";
+import { getClassicLayout, type ClassicFillingStrategy } from "./geometry/classic.js";
 import { getIsotropicLayout } from "./geometry/isotropic.js";
 
 // legacy exports
@@ -20,7 +20,7 @@ export const FillingStrategy = {
     OUTER_PRIORITY: "outer_priority" as const,
 };
 export type FillingStrategy =
-    | classic.ClassicFillingStrategy
+    | ClassicFillingStrategy
     /**
      * Spaces the rows about as far apart as neighboring seats in a row.
      * Chooses its own number of rows, row radii and seat radius.
@@ -94,9 +94,7 @@ export function getSeatLayout(
     if (fillingStrategy === "isotropic") {
         return getIsotropicLayout(nSeats, minNRows, spanAngle);
     }
-    const maxedRows = classic.getMaxedRows(minNRows, nSeats, spanAngle);
-    const [ maxSeatRadius, rows ] = classic.getActualRows(nSeats, maxedRows, fillingStrategy);
-    return { rows, maxSeatRadius, spanAngle };
+    return getClassicLayout(minNRows, nSeats, spanAngle, fillingStrategy);
 }
 
 /**
