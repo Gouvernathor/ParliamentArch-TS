@@ -86,7 +86,7 @@ export function getSeatCenters(
 export function getSeatLayout(
     nSeats: number,
     {
-        minNRows = 0,
+        minNRows,
         fillingStrategy = "default",
         spanAngle = DEFAULT_SPAN_ANGLE,
     }: Partial<Readonly<GetSeatCentersOptions>> = {},
