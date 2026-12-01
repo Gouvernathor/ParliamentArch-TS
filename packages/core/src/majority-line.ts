@@ -1,4 +1,5 @@
-import { getRowArcRadius, getRowThickness, type getSeatLayout, type SeatInfo } from "./geometry.js";
+import { type getSeatLayout, type SeatInfo } from "./geometry.js";
+import * as classic from "./geometry/classic.js";
 
 const sign = Math.sign as (n: number) => -1|0|1;
 
@@ -101,11 +102,11 @@ interface SeatLayoutSubset {
 }
 function getStandardLayout(seatCenters: SeatCenters): SeatLayoutSubset {
     const nRows = 1 + Math.max(...Array.from(seatCenters.values(), ({ rowIdx }) => rowIdx));
-    const rowThicc = getRowThickness(nRows);
+    const rowThicc = classic.getRowThickness(nRows);
     return {
         // FIXME: includes empty rows, too bad
         // to be discarded when removing the deprecated proxy
-        rows: Array.from({ length: nRows }, (_, idx) => ({ idx, radius: getRowArcRadius(idx, rowThicc) })),
+        rows: Array.from({ length: nRows }, (_, idx) => ({ idx, radius: classic.getRowArcRadius(idx, rowThicc) })),
         // FIXME: that relationship is incompatible with future strategies
         // to be discarded when removing the deprecated proxy
         maxSeatRadius: rowThicc/2,
