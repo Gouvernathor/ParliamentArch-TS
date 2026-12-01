@@ -99,7 +99,7 @@ export const FillingStrategy = {
     EMPTY_INNER: "empty_inner" as const,
     OUTER_PRIORITY: "outer_priority" as const,
 };
-export type FillingStrategy =
+type ClassicFillingStrategy =
     /**
      * The seats are distributed among all the rows,
      * proportionally to the maximal number of seats each row can contain.
@@ -116,7 +116,9 @@ export type FillingStrategy =
      * Fills up the rows as much as possible, starting from the outermost ones.
      */
     | "outer_priority"
-
+;
+export type FillingStrategy =
+    | ClassicFillingStrategy
     /**
      * Spaces the rows about as far apart as neighboring seats in a row.
      * Chooses its own number of rows, row radii and seat radius.
@@ -207,7 +209,7 @@ function getMaxedRows(minNRows: number, nSeats: number, spanAngle = DEFAULT_SPAN
 function getActualRows(
     nSeats: number,
     maxedRows: readonly number[],
-    fillingStrategy: FillingStrategy,
+    fillingStrategy: ClassicFillingStrategy,
 ): readonly [ maxSeatRadius: number, readonly Row[] ] {
     let startingRow, seatsOnStartingRow;
     switch (fillingStrategy) {
