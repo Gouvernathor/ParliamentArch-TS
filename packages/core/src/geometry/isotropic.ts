@@ -20,11 +20,7 @@ const ISOTROPIC_MIN_INNER_EDGE_RADIUS = .15;
 /**
  * Rows from inner to outer, and the largest seat radius that fits.
  */
-interface IsotropicLayout {
-    readonly radii: readonly number[];
-    readonly nSeats: readonly number[];
-    readonly maxSeatRadius: number;
-}
+type IsotropicLayout = Omit<SeatLayout, "spanAngle">;
 
 /**
  * Builds the rows for each number of rows, and keeps the one whose innermost
@@ -48,17 +44,15 @@ export function getIsotropicLayout(
         candidateLayouts :
         candidateLayouts.slice(Math.min(minNRows || 1, candidateLayouts.length) - 1);
     // if every allowed number of rows is cramped, choose among all of them
-    const uncrampedLayouts = allowedLayouts.filter(rows =>
-        rows.radii[0]! - rows.maxSeatRadius >= ISOTROPIC_MIN_INNER_EDGE_RADIUS);
-    const distanceToTarget = ({ radii }: IsotropicLayout) =>
-        Math.abs(radii[0]! - ISOTROPIC_TARGET_INNER_ROW_RADIUS);
+    const uncrampedLayouts = allowedLayouts.filter(layout =>
+        layout.rows[0]!.radius - layout.maxSeatRadius >= ISOTROPIC_MIN_INNER_EDGE_RADIUS);
+    const distanceToTarget = ({ rows }: IsotropicLayout) =>
+        Math.abs(rows[0]!.radius - ISOTROPIC_TARGET_INNER_ROW_RADIUS);
     const chosenLayout = (uncrampedLayouts.length ? uncrampedLayouts : allowedLayouts)
         .reduce((best, rows) => distanceToTarget(rows) < distanceToTarget(best) ? rows : best);
 
     return {
-        rows: chosenLayout.radii.map((radius, idx) =>
-            ({ idx, radius, nSeats: chosenLayout.nSeats[idx]! })),
-        maxSeatRadius: chosenLayout.maxSeatRadius,
+        ...chosenLayout,
         spanAngle,
     };
 }
@@ -121,7 +115,10 @@ function generateIsotropicLayout(
         nSeatsPerRow[i]! > 1 ?
             radius * Math.sin(radianSpanAngle / (2 * nSeatsPerRow[i]!)) :
             radius));
-    return { radii, nSeats: nSeatsPerRow, maxSeatRadius };
+    return {
+        rows: radii.map((radius, idx) => ({ idx, radius, nSeats: nSeatsPerRow[idx]! })),
+        maxSeatRadius,
+    };
 }
 
 /**
