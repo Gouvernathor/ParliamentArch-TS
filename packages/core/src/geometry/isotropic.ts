@@ -100,23 +100,29 @@ function generateIsotropicLayout(
     radianSpanAngle: number,
 ): IsotropicLayout|null {
     const innerShare = nSeats / nRows - seatStep * (nRows - 1) / 2;
-    const innerRowShare = Number.isInteger(seatStep) ? Math.floor(innerShare) : innerShare;
-    const innerRadiusOverGap = (innerRowShare - 1) / seatStep + 1 / radianSpanAngle;
-    const gap = 1 / (nRows - .5 + innerRadiusOverGap);
-    const radii = Array.from({ length: nRows }, (_, i) => gap * (i + innerRadiusOverGap));
     const shares = Array.from({ length: nRows }, (_, i) => innerShare + seatStep * i);
     const nSeatsPerRow = getLargestRemainders(nSeats, shares);
     if (nRows > 1 && nSeatsPerRow[0]! < 2) {
         return null;
     }
+
+    const innerRowShare = Number.isInteger(seatStep) ?
+        Math.floor(innerShare) :
+        innerShare;
+    const innerRadiusOverGap = (innerRowShare - 1) / seatStep + 1 / radianSpanAngle;
+    const gap = 1 / (nRows - .5 + innerRadiusOverGap);
+    const rows = nSeatsPerRow.map((nSeats, idx) => ({
+        nSeats, idx,
+        radius: gap * (idx + innerRadiusOverGap),
+    }));
     // rowToSeats puts n seats of radius r on a row of radius R an angle (θ - 2α) / (n-1) apart, with α = asin(r/R),
     // so they don't overlap if R sin((θ - 2α) / (2(n-1))) ≥ R sin α, that is if r ≤ R sin(θ / 2n)
-    const maxSeatRadius = Math.min(gap / 2, ...radii.map((radius, i) =>
-        nSeatsPerRow[i]! > 1 ?
-            radius * Math.sin(radianSpanAngle / (2 * nSeatsPerRow[i]!)) :
+    const maxSeatRadius = Math.min(gap / 2, ...rows.map(({ nSeats, radius }) =>
+        nSeats > 1 ?
+            radius * Math.sin(radianSpanAngle / (2 * nSeats)) :
             radius));
     return {
-        rows: radii.map((radius, idx) => ({ idx, radius, nSeats: nSeatsPerRow[idx]! })),
+        rows,
         maxSeatRadius,
     };
 }
