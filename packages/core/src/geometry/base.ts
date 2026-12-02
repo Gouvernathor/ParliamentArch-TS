@@ -2,14 +2,19 @@
 export const DEFAULT_SPAN_ANGLE = 180;
 
 export interface Row {
+    /**
+     * The value must be unique for each row in the array,
+     * must be positive or 0,
+     * and should be increasing with radius.
+     * In classic strategies, that takes the empty rows into account.
+     */
     readonly idx: number;
     readonly radius: number;
     readonly nSeats: number;
 }
 export interface SeatLayout {
     /**
-     * The rows from inner to outer.
-     * Their `idx` field takes into account the empty rows, but the array itself does not.
+     * The rows from inner to outer, not including empty rows.
      */
     readonly rows: readonly Row[];
 
