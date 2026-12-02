@@ -76,12 +76,10 @@ function *generateIsotropicLayouts(
     seatStep: number,
     radianSpanAngle: number,
 ) {
-    let nRows = 1;
-    while (true) {
+    for (let nRows = 1; ; nRows++) {
         const layout = generateIsotropicLayout(nSeats, nRows, seatStep, radianSpanAngle);
         if (layout === null) return;
         yield layout;
-        nRows++;
     }
 }
 
