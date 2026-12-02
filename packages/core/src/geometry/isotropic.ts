@@ -32,9 +32,6 @@ export function getIsotropicLayout(
     minNRows: number|undefined,
     spanAngle: number,
 ): SeatLayout {
-    if (nSeats === 0) {
-        return { rows: [{ idx: 0, radius: ISOTROPIC_TARGET_INNER_ROW_RADIUS, nSeats: 0 }], maxSeatRadius: .5, spanAngle };
-    }
     const radianSpanAngle = Math.PI * spanAngle / 180;
     const seatStep = getSeatStep(radianSpanAngle);
 
