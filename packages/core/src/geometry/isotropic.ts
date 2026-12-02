@@ -91,12 +91,13 @@ function generateIsotropicLayout(
 ): IsotropicLayout|null {
     const innerShare = nSeats / nRows - seatStep * (nRows - 1) / 2;
     const shares = Array.from({ length: nRows }, (_, i) => innerShare + seatStep * i);
-    const nSeatsPerRow = getLargestRemainders(nSeats, shares);
+    const integralMode = Number.isInteger(seatStep);
+    const nSeatsPerRow = apportionment(nSeats, shares, integralMode);
     if (nRows > 1 && nSeatsPerRow[0]! < 2) {
         return null;
     }
 
-    const innerRowShare = Number.isInteger(seatStep) ?
+    const innerRowShare = integralMode ?
         Math.floor(innerShare) :
         innerShare;
     const innerRadiusOverGap = (innerRowShare - 1) / seatStep + 1 / radianSpanAngle;
@@ -118,17 +119,36 @@ function generateIsotropicLayout(
 }
 
 /**
- * Hamilton's method: each row gets the whole part of its share, the shares summing to nSeats,
- * and the leftover seats go to the rows with the largest fractional parts, outermost first on ties.
+ * A quota-capped apportionment.
+ * The exact rule depends on whether the step is exactly integral or not.
  */
-function getLargestRemainders(nSeats: number, shares: readonly number[]): number[] {
+function apportionment(
+    nSeats: number,
+    shares: readonly number[],
+    outerLeftOver: boolean,
+): number[] {
     const counts = shares.map(Math.floor);
     const nLeftOver = nSeats - counts.reduce((a, b) => a + b, 0);
-    // rounded so that floating-point noise doesn't break ties
-    const remainders = shares.map(s => Math.round((s - Math.floor(s)) * 1e9));
-    Array.from(counts.keys())
-        .sort((a, b) => remainders[b]! - remainders[a]! || b - a)
-        .slice(0, nLeftOver)
-        .forEach(i => counts[i]!++);
+
+    if (nLeftOver !== 0) {
+        if (outerLeftOver) {
+            // integer-step case, so the outermost rows get the remaining seats
+            for (let i = counts.length - nLeftOver; i < counts.length; i++) {
+                counts[i]!++;
+            }
+        } else {
+            /*
+             * Hamilton's method: each row gets the whole part of its share, the shares summing to nSeats,
+             * and the leftover seats go to the rows with the largest fractional parts, outermost first on ties.
+             */
+            // rounded so that floating-point noise doesn't break ties
+            const remainders = shares.map(s => Math.round((s - Math.floor(s)) * 1e9));
+            Array.from(counts.keys())
+                .sort((a, b) => remainders[b]! - remainders[a]! || b - a)
+                .slice(0, nLeftOver)
+                .forEach(i => counts[i]!++);
+        }
+    }
+
     return counts;
 }
