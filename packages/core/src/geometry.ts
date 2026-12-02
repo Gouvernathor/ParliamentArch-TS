@@ -60,6 +60,7 @@ export interface SeatInfo {
  * If `minNRows` is greater, then that will be the number of rows, otherwise the parameter is ignored.
  * Passing a higher number of rows will make the diagram sparser,
  * for which non-default filling strategies are more adapted.
+ * The isotropic strategy chooses its own number of rows and ignores this parameter.
  * @param fillingStrategy determines how the seats are distributed among the rows, see the `FillingStrategy` enum.
  * @param spanAngle is the angle from the side of the rightmost seats,
  * through the center, to the side of the leftmost seats.
@@ -92,7 +93,7 @@ export function getSeatLayout(
     }: Partial<Readonly<GetSeatCentersOptions>> = {},
 ): SeatLayout {
     if (fillingStrategy === "isotropic") {
-        return getIsotropicLayout(nSeats, minNRows, spanAngle);
+        return getIsotropicLayout(nSeats, spanAngle);
     }
     return getClassicLayout(nSeats, minNRows, spanAngle, fillingStrategy);
 }

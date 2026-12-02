@@ -29,23 +29,18 @@ type IsotropicLayout = Omit<SeatLayout, "spanAngle">;
  */
 export function getIsotropicLayout(
     nSeats: number,
-    minNRows: number|undefined,
     spanAngle: number,
 ): SeatLayout {
     const radianSpanAngle = Math.PI * spanAngle / 180;
     const seatStep = getSeatStep(radianSpanAngle);
 
     const candidateLayouts: readonly IsotropicLayout[] = Array.from(generateIsotropicLayouts(nSeats, seatStep, radianSpanAngle));
-    // if minNRows is more rows than the seats can fill, use the most rows they can
-    const allowedLayouts = minNRows ?
-        candidateLayouts :
-        candidateLayouts.slice(Math.min(minNRows || 1, candidateLayouts.length) - 1);
-    // if every allowed number of rows is cramped, choose among all of them
-    const uncrampedLayouts = allowedLayouts.filter(layout =>
+    // if every number of rows is cramped, choose among all of them
+    const uncrampedLayouts = candidateLayouts.filter(layout =>
         layout.rows[0]!.radius - layout.maxSeatRadius >= ISOTROPIC_MIN_INNER_EDGE_RADIUS);
     const distanceToTarget = ({ rows }: IsotropicLayout) =>
         Math.abs(rows[0]!.radius - ISOTROPIC_TARGET_INNER_ROW_RADIUS);
-    const chosenLayout = (uncrampedLayouts.length ? uncrampedLayouts : allowedLayouts)
+    const chosenLayout = (uncrampedLayouts.length ? uncrampedLayouts : candidateLayouts)
         .reduce((best, rows) => distanceToTarget(rows) < distanceToTarget(best) ? rows : best);
 
     return {
