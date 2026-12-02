@@ -124,10 +124,10 @@ function generateIsotropicLayout(
  */
 function apportionment(
     nSeats: number,
-    shares: readonly number[],
+    entitlements: readonly number[],
     outerLeftOver: boolean,
 ): number[] {
-    const counts = shares.map(Math.floor);
+    const counts = entitlements.map(Math.floor);
     const nLeftOver = nSeats - counts.reduce((a, b) => a + b, 0);
 
     if (nLeftOver !== 0) {
@@ -137,14 +137,14 @@ function apportionment(
                 counts[i]!++;
             }
         } else {
-            /*
-             * Hamilton's method: each row gets the whole part of its share, the shares summing to nSeats,
-             * and the leftover seats go to the rows with the largest fractional parts, outermost first on ties.
+            /**
+             * Quota-bound webster method :
+             * after getting the theoretical number of seats rounded down,
+             * the leftover seats go to the rows maximizing the webster method
              */
-            // rounded so that floating-point noise doesn't break ties
-            const remainders = shares.map(s => Math.round((s - Math.floor(s)) * 1e9));
+            const websterValue = entitlements.map((e, i) => e / (2*counts[i]! + 1));
             Array.from(counts.keys())
-                .sort((a, b) => remainders[b]! - remainders[a]! || b - a)
+                .sort((a, b) => websterValue[b]! - websterValue[a]!)
                 .slice(0, nLeftOver)
                 .forEach(i => counts[i]!++);
         }
