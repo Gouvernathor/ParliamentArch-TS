@@ -34,7 +34,7 @@ export function getIsotropicLayout(
     const radianSpanAngle = Math.PI * spanAngle / 180;
     const seatStep = getSeatStep(radianSpanAngle);
 
-    const candidateLayouts: readonly IsotropicLayout[] = Array.from(generateIsotropicLayouts(nSeats, seatStep, radianSpanAngle));
+    const candidateLayouts = Array.from(generateIsotropicLayouts(nSeats, seatStep, radianSpanAngle));
     // if every number of rows is cramped, choose among all of them
     const uncrampedLayouts = candidateLayouts.filter(layout =>
         layout.rows[0]!.radius - layout.maxSeatRadius >= ISOTROPIC_MIN_INNER_EDGE_RADIUS);
@@ -142,11 +142,10 @@ function apportionment(
              * after getting the theoretical number of seats rounded down,
              * the leftover seats go to the rows maximizing the webster method
              */
-            const websterValue = entitlements.map((e, i) => e / (2*counts[i]! + 1));
-            Array.from(counts.keys())
-                .sort((a, b) => websterValue[b]! - websterValue[a]!)
+            entitlements.map((e, i) => [i, e / (2*counts[i]! + 1)] as const)
+                .sort(([, wa], [, wb]) => wb - wa)
                 .slice(0, nLeftOver)
-                .forEach(i => counts[i]!++);
+                .forEach(([i]) => counts[i]!++);
         }
     }
 
