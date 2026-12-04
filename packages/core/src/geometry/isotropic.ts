@@ -38,8 +38,6 @@ export function getIsotropicLayout(
     // if every number of rows is cramped, choose among all of them
     const uncrampedLayouts = candidateLayouts.filter(layout =>
         layout.rows[0]!.radius - layout.maxSeatRadius >= ISOTROPIC_MIN_INNER_EDGE_RADIUS);
-    const distanceToTarget = ({ rows }: IsotropicLayout) =>
-        Math.abs(rows[0]!.radius - ISOTROPIC_TARGET_INNER_ROW_RADIUS);
     const chosenLayout = (uncrampedLayouts.length ? uncrampedLayouts : candidateLayouts)
         .reduce((best, rows) => distanceToTarget(rows) < distanceToTarget(best) ? rows : best);
 
@@ -150,4 +148,8 @@ function apportionment(
     }
 
     return counts;
+}
+
+function distanceToTarget({ rows }: IsotropicLayout) {
+    return Math.abs(rows[0]!.radius - ISOTROPIC_TARGET_INNER_ROW_RADIUS);
 }
