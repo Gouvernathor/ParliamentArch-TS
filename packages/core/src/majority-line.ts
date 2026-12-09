@@ -118,7 +118,7 @@ function getMajorityLineCheckpointsInternal(
     options: Partial<Readonly<GetMajorityLineCheckpointsOptions>> = {},
 ): MajorityLineCheckpoints {
     const [ratio, nSeatsInLeftPart] = precomputeOptions(seatCenters.size, options);
-    const isInRightPart = getIsInRightPart(seatCenters, nSeatsInLeftPart);
+    const isInLeftPart = getIsInLeftPart(seatCenters, nSeatsInLeftPart);
     const rows = getRowsWithSeats(seatCenters, layout.rows);
     const maxSeatRadius = layout.maxSeatRadius;
     const innerRowArcRadius = rows[0]!.rowArcRadius;
@@ -126,7 +126,7 @@ function getMajorityLineCheckpointsInternal(
     if (ratio === .5) {
         return {
             startPoint: [1, innerRowArcRadius - maxSeatRadius],
-            checkpoints: getCheckpointsForHalf(rows, maxSeatRadius, isInRightPart),
+            checkpoints: getCheckpointsForHalf(rows, maxSeatRadius, isInLeftPart),
             endPoint: [1, 1],
             maxSeatRadius,
             rowThickness: 2 * maxSeatRadius, // compat patch
@@ -135,7 +135,7 @@ function getMajorityLineCheckpointsInternal(
         const ratioAngle = (1 - ratio) * Math.PI;
         return {
             startPoint: polarToCartesian(innerRowArcRadius - maxSeatRadius, ratioAngle),
-            checkpoints: getCheckpoints(seatCenters, rows, maxSeatRadius, isInRightPart, ratioAngle),
+            checkpoints: getCheckpoints(seatCenters, rows, maxSeatRadius, isInLeftPart, ratioAngle),
             endPoint: polarToCartesian(1, ratioAngle),
             maxSeatRadius,
             rowThickness: 2 * maxSeatRadius, // compat patch
@@ -155,11 +155,11 @@ function precomputeOptions(total: number, {
     }
 }
 
-function getIsInRightPart(seatCenters: SeatCenters, nSeatsInLeftPart: number) {
+function getIsInLeftPart(seatCenters: SeatCenters, nSeatsInLeftPart: number) {
     const leftPart = new Set([...seatCenters.keys()]
         .sort((k1, k2) => seatCenters.get(k2)!.angle - seatCenters.get(k1)!.angle)
         .slice(0, nSeatsInLeftPart));
-    return (s: Point) => !leftPart.has(s);
+    return leftPart.has.bind(leftPart);
 }
 
 interface RowWithSeats {
@@ -184,22 +184,22 @@ function getRowsWithSeats(
 function getCheckpointsForHalf(
     rows: readonly RowWithSeats[],
     maxSeatRadius: number,
-    isInRightPart: (p: Point) => boolean,
+    isInLeftPart: (p: Point) => boolean,
 ): Point[] {
     const checkpoints: Point[] = [];
     for (const { rowArcRadius, seats } of rows) {
-        const rowSide = getRowSideForHalf(seats, isInRightPart);
+        const rowSide = getRowSideForHalf(seats, isInLeftPart);
 
         checkpoints.push([1 + rowSide*maxSeatRadius, rowArcRadius]);
     }
     return checkpoints;
 }
 
-function getRowSideForHalf(row: readonly Point[], isInRightPart: (p: Point) => boolean): 0|-1|1 {
+function getRowSideForHalf(row: readonly Point[], isInLeftPart: (p: Point) => boolean): 0|-1|1 {
     if ((row.length%2) === 0) {
         return 0;
     }
-    const nSeatsRightPartInRow = row.reduce((a, p) => isInRightPart(p) ? a+1 : a, 0);
+    const nSeatsRightPartInRow = row.reduce((a, p) => isInLeftPart(p) ? a : a+1, 0);
     return sign((row.length/2) - nSeatsRightPartInRow);
 }
 
@@ -224,14 +224,14 @@ function getCheckpoints(
     seatCenters: SeatCenters,
     rows: readonly RowWithSeats[],
     maxSeatRadius: number,
-    isInRightPart: (value: Point) => boolean,
+    isInLeftPart: (value: Point) => boolean,
     ratioAngle: number,
 ): Point[] {
     const checkpoints: Point[] = [];
     for (const { rowArcRadius, seats } of rows) {
         const straightLinePoint = polarToCartesian(rowArcRadius, ratioAngle);
 
-        const [leftSeat, rightSeat] = getBoundarySeats(seats, isInRightPart);
+        const [leftSeat, rightSeat] = getBoundarySeats(seats, isInLeftPart);
         let seat;
         if (leftSeat === null) {
             if (rightSeat === null) {
@@ -258,7 +258,7 @@ function getCheckpoints(
             continue;
         }
 
-        const sidgn = isInRightPart(seat) ? 1 : -1;
+        const sidgn = isInLeftPart(seat) ? -1 : 1;
         // (2)
         const seatAngle = getPolarAngle(seat);
         const angleIncrement = 2*Math.atan(maxSeatRadius/2 / rowArcRadius);
@@ -270,18 +270,18 @@ function getCheckpoints(
 
 function getBoundarySeats(
     row: readonly Point[],
-    isInRightPart: (value: Point) => boolean,
+    isInLeftPart: (value: Point) => boolean,
 ): [Point|null, Point|null] {
     let lastSeatRightSide = null,
         firstSeatLeftSide = null;
     // relies on getSeatCenters returning them by increasing angle, and getRowsWithSeats keeping their order
     // could also just do a sort before the for loop
     for (const seat of row) {
-        if (isInRightPart(seat)) {
-            lastSeatRightSide = seat;
-        } else {
+        if (isInLeftPart(seat)) {
             firstSeatLeftSide = seat;
             break;
+        } else {
+            lastSeatRightSide = seat;
         }
     }
     return [firstSeatLeftSide, lastSeatRightSide];
