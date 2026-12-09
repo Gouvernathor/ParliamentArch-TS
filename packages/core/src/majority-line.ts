@@ -156,10 +156,10 @@ function precomputeOptions(total: number, {
 }
 
 function getIsInRightPart(seatCenters: SeatCenters, nSeatsInLeftPart: number) {
-    const rightPart = new Set([...seatCenters.keys()]
-        .sort((k1, k2) => seatCenters.get(k1)!.angle - seatCenters.get(k2)!.angle)
-        .slice(0, seatCenters.size - nSeatsInLeftPart));
-    return rightPart.has.bind(rightPart);
+    const leftPart = new Set([...seatCenters.keys()]
+        .sort((k1, k2) => seatCenters.get(k2)!.angle - seatCenters.get(k1)!.angle)
+        .slice(0, nSeatsInLeftPart));
+    return (s: Point) => !leftPart.has(s);
 }
 
 interface RowWithSeats {

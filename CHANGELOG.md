@@ -34,6 +34,7 @@ and not just for the sake of keeping the version numbers in sync.
 - In some situations the attribution of seats across rows was wrong, and the number of seats on the last row overflowed the row's capacity. This fix goes along with the slight change in the formula for the number of seats per row.
 - `getMajorityLineCheckpoints` threw a TypeError when any row had no seats, as happens with the `"empty_inner"` and `"outer_priority"` strategies.
 - `precomputeFromAttribution` ignored `minNRows` when computing `seatActualRadius`, so with more rows than necessary the seats were drawn too large and overlapped.
+- `getMajorityLineCheckpoints` did not order seats in the same way as the rest of the code, which caused problems where several groups ended up crossing the majority line at the same time.
 
 ### Changed
 
