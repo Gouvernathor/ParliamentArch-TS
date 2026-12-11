@@ -107,23 +107,27 @@ function layOutRows(
         return null;
     }
 
-    const rows = nSeatsPerRow.map((nRowSeats, i) => ({
-        nSeats: nRowSeats,
-        idx: i,
-        radiusInRowSpacings: innerRadiusInRowSpacings + i,
-    }));
+    const rowSpacing = 1 / (innerRadiusInRowSpacings + nRows - .5);
     // measuring lengths in row spacings, rowToSeats puts the sᵢ seats of row i,
     // of radius maxSeatRadius, an angle (θ - 2α) / (sᵢ-1) apart, with α = asin(maxSeatRadius / rᵢ),
     // so they don't overlap if rᵢ sin((θ - 2α) / (2(sᵢ-1))) ≥ maxSeatRadius,
     // that is if maxSeatRadius ≤ rᵢ sin(θ / 2sᵢ)
-    const maxSeatRadiusInRowSpacings = Math.min(.5, ...rows.map(row =>
-        row.nSeats > 1 ?
-            row.radiusInRowSpacings * Math.sin(radianSpanAngle / (2 * row.nSeats)) :
-            row.radiusInRowSpacings));
-    const rowSpacing = 1 / (innerRadiusInRowSpacings + nRows - .5);
+    let maxSeatRadiusInRowSpacings = .5;
+    const rows = nSeatsPerRow.map((nSeats, idx) => {
+        const radiusInRowSpacings = innerRadiusInRowSpacings + idx;
+        const bound = nSeats > 1 ?
+            radiusInRowSpacings * Math.sin(radianSpanAngle / (2*nSeats)) :
+            radiusInRowSpacings;
+        if (bound < maxSeatRadiusInRowSpacings) maxSeatRadiusInRowSpacings = bound;
+        return {
+            nSeats,
+            idx,
+            radius: radiusInRowSpacings * rowSpacing,
+        };
+    });
 
     return {
-        rows: rows.map(row => ({ ...row, radius: rowSpacing * row.radiusInRowSpacings })),
+        rows,
         maxSeatRadius: rowSpacing * maxSeatRadiusInRowSpacings,
     };
 }
