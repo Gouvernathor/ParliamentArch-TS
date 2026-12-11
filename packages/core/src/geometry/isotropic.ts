@@ -168,9 +168,10 @@ function planRowsWithWholeSeatIncrement(
     const nSeatsFromIncrements = wholeSeatIncrement * nRows * (nRows - 1) / 2;
     const nInnerRowSeats = Math.floor((nSeats - nSeatsFromIncrements) / nRows);
     const nLeftOverSeats = nSeats - nSeatsFromIncrements - nRows * nInnerRowSeats;
+    const firstRowWithLeftOverSeats = nRows - nLeftOverSeats;
     return {
         nSeatsPerRow: Array.from({ length: nRows }, (_, i) =>
-            nInnerRowSeats + wholeSeatIncrement * i + +(i >= nRows - nLeftOverSeats)),
+            nInnerRowSeats + wholeSeatIncrement * i + +(i >= firstRowWithLeftOverSeats)),
         innerRadiusInRowSpacings: (nInnerRowSeats - 1) / wholeSeatIncrement + 1 / radianSpanAngle,
     };
 }
