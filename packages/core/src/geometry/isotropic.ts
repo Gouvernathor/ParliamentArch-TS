@@ -50,7 +50,8 @@ export function getIsotropicLayout(
     spanAngle: number,
 ): SeatLayout {
     const radianSpanAngle = Math.PI * spanAngle / 180;
-    const candidateLayouts = Array.from(generateCandidateLayouts(nSeats, radianSpanAngle));
+    const wholeSeatIncrement = getWholeSeatIncrement(radianSpanAngle);
+    const candidateLayouts = Array.from(generateCandidateLayouts(nSeats, wholeSeatIncrement, radianSpanAngle));
     // if every number of rows is cramped, choose among all of them
     const uncrampedLayouts = candidateLayouts.filter(layout =>
         layout.rows[0]!.radius - layout.maxSeatRadius >= MIN_INNER_EDGE_RADIUS);
@@ -64,14 +65,29 @@ export function getIsotropicLayout(
 }
 
 /**
+ * Row i has about θrᵢ seats one row spacing apart, so each row has about θ more seats than the
+ * row inside it. A whole number can give (almost) every row a constant number of seats more
+ * than the row inside it, so "snap" to a whole number if θ is close to a whole number.
+ * @returns the whole number closest to θ if within SEAT_INCREMENT_SNAP_TOLERANCE,
+ * otherwise null.
+ */
+function getWholeSeatIncrement(radianSpanAngle: number): number|null {
+    const nearestWhole = Math.round(radianSpanAngle);
+    return nearestWhole >= 1 && Math.abs(radianSpanAngle / nearestWhole - 1) <= SEAT_INCREMENT_SNAP_TOLERANCE ?
+        nearestWhole :
+        null;
+}
+
+/**
  * Layouts for 1, 2, … rows, until the innermost row would have fewer than two seats.
  */
 function *generateCandidateLayouts(
     nSeats: number,
+    wholeSeatIncrement: number|null,
     radianSpanAngle: number,
 ) {
     for (let nRows = 1; ; nRows++) {
-        const layout = layOutRows(nSeats, nRows, radianSpanAngle);
+        const layout = layOutRows(nSeats, nRows, wholeSeatIncrement, radianSpanAngle);
         if (layout === null) return;
         yield layout;
     }
@@ -97,9 +113,9 @@ function *generateCandidateLayouts(
 function layOutRows(
     nSeats: number,
     nRows: number,
+    wholeSeatIncrement: number|null,
     radianSpanAngle: number,
 ): IsotropicLayout|null {
-    const wholeSeatIncrement = getWholeSeatIncrement(radianSpanAngle);
     const { nSeatsPerRow, innerRadiusInRowSpacings } = wholeSeatIncrement === null ?
         planRowsWithFractionalSeatIncrement(nSeats, nRows, radianSpanAngle) :
         planRowsWithWholeSeatIncrement(nSeats, nRows, wholeSeatIncrement, radianSpanAngle);
@@ -130,20 +146,6 @@ function layOutRows(
         rows,
         maxSeatRadius: rowSpacing * maxSeatRadiusInRowSpacings,
     };
-}
-
-/**
- * Row i has about θrᵢ seats one row spacing apart, so each row has about θ more seats than the
- * row inside it. A whole number can give (almost) every row a constant number of seats more
- * than the row inside it, so "snap" to a whole number if θ is close to a whole number.
- * @returns the whole number closest to θ if within SEAT_INCREMENT_SNAP_TOLERANCE,
- * otherwise null.
- */
-function getWholeSeatIncrement(radianSpanAngle: number): number|null {
-    const nearestWhole = Math.round(radianSpanAngle);
-    return nearestWhole >= 1 && Math.abs(radianSpanAngle / nearestWhole - 1) <= SEAT_INCREMENT_SNAP_TOLERANCE ?
-        nearestWhole :
-        null;
 }
 
 /**
