@@ -1,4 +1,4 @@
-import type { SeatLayout } from "./base.js";
+import type { PartialSeatLayout, SeatLayout } from "./base.js";
 
 /*
  * θ       the span angle, in radians
@@ -34,12 +34,6 @@ const TARGET_INNER_ROW_RADIUS = .5;
  * Matters only for small diagrams with large seats, where the well could get cramped.
  */
 const MIN_INNER_EDGE_RADIUS = .15;
-
-/**
- * A SeatLayout without its span angle in degrees.
- * Candidate layouts are computed from the span angle in radians.
- */
-type IsotropicLayout = Omit<SeatLayout, "spanAngle">;
 
 /**
  * Lays out the seats in each possible number of rows, and keeps the layout whose innermost
@@ -115,7 +109,7 @@ function layOutRows(
     nRows: number,
     wholeSeatIncrement: number|null,
     radianSpanAngle: number,
-): IsotropicLayout|null {
+): PartialSeatLayout|null {
     const { nSeatsPerRow, innerRadiusInRowSpacings } = wholeSeatIncrement === null ?
         planRowsWithFractionalSeatIncrement(nSeats, nRows, radianSpanAngle) :
         planRowsWithWholeSeatIncrement(nSeats, nRows, wholeSeatIncrement, radianSpanAngle);
@@ -219,6 +213,6 @@ function apportionQuotaCappedWebster(
     return counts;
 }
 
-function distanceToTargetInnerRadius({ rows }: IsotropicLayout) {
+function distanceToTargetInnerRadius({ rows }: PartialSeatLayout) {
     return Math.abs(rows[0]!.radius - TARGET_INNER_ROW_RADIUS);
 }

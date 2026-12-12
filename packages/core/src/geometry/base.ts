@@ -12,7 +12,7 @@ export interface Row {
     readonly radius: number;
     readonly nSeats: number;
 }
-export interface SeatLayout {
+export interface PartialSeatLayout {
     /**
      * The rows from inner to outer, not including empty rows.
      */
@@ -23,7 +23,8 @@ export interface SeatLayout {
      * at which neighboring seats of the same row, or seats of adjacent rows, may touch.
      */
     readonly maxSeatRadius: number;
-
+}
+export interface SeatLayout extends PartialSeatLayout {
     /**
      * In degrees, as passed or defaulted.
      */
