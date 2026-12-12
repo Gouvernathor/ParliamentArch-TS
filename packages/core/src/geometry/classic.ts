@@ -102,11 +102,19 @@ export type ClassicFillingStrategy =
     | "outer_priority"
 ;
 
+export interface ClassicOptions {
+    minNRows: number;
+    fillingStrategy: ClassicFillingStrategy;
+    spanAngle: number;
+}
+
 export function getClassicLayout(
     nSeats: number,
-    minNRows: number|undefined,
-    spanAngle: number,
-    fillingStrategy: ClassicFillingStrategy,
+    {
+        minNRows,
+        spanAngle = DEFAULT_SPAN_ANGLE,
+        fillingStrategy = "default",
+    }: Partial<Readonly<ClassicOptions>>,
 ): SeatLayout {
     const maxedRows = getMaxedRows(nSeats, minNRows, spanAngle);
     const layout = getActualRows(nSeats, maxedRows, fillingStrategy);

@@ -1,6 +1,6 @@
-import { type SeatLayout, type Row, DEFAULT_SPAN_ANGLE } from "./geometry/base.js";
-import { getClassicLayout, type ClassicFillingStrategy } from "./geometry/classic.js";
-import { getIsotropicLayout } from "./geometry/isotropic.js";
+import { type SeatLayout, type Row } from "./geometry/base.js";
+import { getClassicLayout, type ClassicFillingStrategy, type ClassicOptions } from "./geometry/classic.js";
+import { getIsotropicLayout, type IsotropicOptions } from "./geometry/isotropic.js";
 
 // legacy exports
 export {
@@ -33,11 +33,15 @@ export type FillingStrategy =
     | "isotropic"
 ;
 
-export interface GetSeatCentersOptions {
-    minNRows: number;
+export interface GetSeatCentersOptions extends Omit<ClassicOptions, "fillingStrategy">, IsotropicOptions {
     fillingStrategy: FillingStrategy;
-    spanAngle: number;
 }
+type PartialGetSeatCentersOptions =
+    | Partial<ClassicOptions>
+    | Partial<IsotropicOptions> & {
+        fillingStrategy: "isotropic";
+    }
+;
 export interface SeatInfo {
     /**
      * The angle in radian, from 0 to π,
@@ -78,7 +82,7 @@ export interface SeatInfo {
  */
 export function getSeatCenters(
     nSeats: number,
-    options: Partial<Readonly<GetSeatCentersOptions>> = {},
+    options: Readonly<PartialGetSeatCentersOptions> = {},
 ): Map<[number, number], SeatInfo> {
     return getSeatCentersFromLayout(getSeatLayout(nSeats, options));
 }
@@ -91,16 +95,12 @@ export function getSeatCenters(
  */
 export function getSeatLayout(
     nSeats: number,
-    {
-        minNRows,
-        fillingStrategy = "default",
-        spanAngle = DEFAULT_SPAN_ANGLE,
-    }: Partial<Readonly<GetSeatCentersOptions>> = {},
+    options: Readonly<PartialGetSeatCentersOptions> = {},
 ): SeatLayout {
-    if (fillingStrategy === "isotropic") {
-        return getIsotropicLayout(nSeats, spanAngle);
+    if (options.fillingStrategy === "isotropic") {
+        return getIsotropicLayout(nSeats, options.spanAngle);
     }
-    return getClassicLayout(nSeats, minNRows, spanAngle, fillingStrategy);
+    return getClassicLayout(nSeats, options);
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { PartialSeatLayout, SeatLayout } from "./base.js";
+import { DEFAULT_SPAN_ANGLE, type PartialSeatLayout, type SeatLayout } from "./base.js";
 
 /*
  * θ       the span angle, in radians
@@ -35,13 +35,17 @@ const TARGET_INNER_ROW_RADIUS = .5;
  */
 const MIN_INNER_EDGE_RADIUS = .15;
 
+export interface IsotropicOptions {
+    spanAngle: number;
+}
+
 /**
  * Lays out the seats in each possible number of rows, and keeps the layout whose innermost
  * row is closest to TARGET_INNER_ROW_RADIUS, among those that respect MIN_INNER_EDGE_RADIUS.
  */
 export function getIsotropicLayout(
     nSeats: number,
-    spanAngle: number,
+    spanAngle = DEFAULT_SPAN_ANGLE,
 ): SeatLayout {
     const radianSpanAngle = Math.PI * spanAngle / 180;
     const wholeSeatIncrement = getWholeSeatIncrement(radianSpanAngle);
