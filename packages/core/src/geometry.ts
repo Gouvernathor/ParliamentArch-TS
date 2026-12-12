@@ -4,10 +4,15 @@ import { getIsotropicLayout } from "./geometry/isotropic.js";
 
 // legacy exports
 export {
+    /** @deprecated only applies to the classic strategies, will be removed */
     getRowThickness,
+    /** @deprecated only applies to the classic strategies, will be removed */
     getMaxSeatRadius,
+    /** @deprecated only applies to the classic strategies, will be removed */
     getRowArcRadius,
+    /** @deprecated only applies to the classic strategies, will be removed */
     getRowsFromNRows,
+    /** @deprecated only applies to the classic strategies, will be removed */
     getNRowsFromNSeats,
 } from "./geometry/classic.js";
 
