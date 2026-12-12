@@ -19,24 +19,24 @@ import { DEFAULT_SPAN_ANGLE, type PartialSeatLayout, type SeatLayout } from "./b
  */
 
 /**
- * When the span angle in radians is within this relative distance of a whole number k,
- * each row (except at most one) has k more seats than the row inside it.
- */
-const SEAT_INCREMENT_SNAP_TOLERANCE = .1;
-
-/**
  * The preferred radius of the innermost row, measured to seat centers.
  */
 const TARGET_INNER_ROW_RADIUS = .5;
 
-/**
- * The minimum distance from the center to the inner edge of the innermost seats.
- * Matters only for small diagrams with large seats, where the well could get cramped.
- */
-const MIN_INNER_EDGE_RADIUS = .15;
-
 export interface IsotropicOptions {
     spanAngle: number;
+
+    /**
+     * When the span angle in radians is within this relative distance of a whole number k,
+     * each row (except at most one) has k more seats than the row inside it.
+     */
+    seatIncrementSnapTolerance: number;
+
+    /**
+     * The minimum distance from the center to the inner edge of the innermost seats.
+     * Matters only for small diagrams with large seats, where the well could get cramped.
+     */
+    minInnerEdgeRadius: number;
 }
 
 /**
@@ -45,14 +45,18 @@ export interface IsotropicOptions {
  */
 export function getIsotropicLayout(
     nSeats: number,
-    spanAngle = DEFAULT_SPAN_ANGLE,
+    {
+        spanAngle = DEFAULT_SPAN_ANGLE,
+        seatIncrementSnapTolerance = 0.1,
+        minInnerEdgeRadius = 0.15,
+    }: Partial<Readonly<IsotropicOptions>>,
 ): SeatLayout {
     const radianSpanAngle = Math.PI * spanAngle / 180;
-    const wholeSeatIncrement = getWholeSeatIncrement(radianSpanAngle);
+    const wholeSeatIncrement = getWholeSeatIncrement(radianSpanAngle, seatIncrementSnapTolerance);
     const candidateLayouts = Array.from(generateCandidateLayouts(nSeats, wholeSeatIncrement, radianSpanAngle));
     // if every number of rows is cramped, choose among all of them
     const uncrampedLayouts = candidateLayouts.filter(layout =>
-        layout.rows[0]!.radius - layout.maxSeatRadius >= MIN_INNER_EDGE_RADIUS);
+        layout.rows[0]!.radius - layout.maxSeatRadius >= minInnerEdgeRadius);
     const chosenLayout = (uncrampedLayouts.length ? uncrampedLayouts : candidateLayouts)
         .reduce((best, layout) => distanceToTargetInnerRadius(layout) < distanceToTargetInnerRadius(best) ? layout : best);
 
@@ -66,12 +70,15 @@ export function getIsotropicLayout(
  * Row i has about θrᵢ seats one row spacing apart, so each row has about θ more seats than the
  * row inside it. A whole number can give (almost) every row a constant number of seats more
  * than the row inside it, so "snap" to a whole number if θ is close to a whole number.
- * @returns the whole number closest to θ if within SEAT_INCREMENT_SNAP_TOLERANCE,
+ * @returns the whole number closest to θ if within seatIncrementSnapTolerance,
  * otherwise null.
  */
-function getWholeSeatIncrement(radianSpanAngle: number): number|null {
+function getWholeSeatIncrement(
+    radianSpanAngle: number,
+    seatIncrementSnapTolerance: number,
+): number|null {
     const nearestWhole = Math.round(radianSpanAngle);
-    return nearestWhole >= 1 && Math.abs(radianSpanAngle / nearestWhole - 1) <= SEAT_INCREMENT_SNAP_TOLERANCE ?
+    return nearestWhole >= 1 && Math.abs(radianSpanAngle / nearestWhole - 1) <= seatIncrementSnapTolerance ?
         nearestWhole :
         null;
 }

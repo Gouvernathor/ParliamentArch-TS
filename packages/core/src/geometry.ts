@@ -98,7 +98,7 @@ export function getSeatLayout(
     options: Readonly<PartialGetSeatCentersOptions> = {},
 ): SeatLayout {
     if (options.fillingStrategy === "isotropic") {
-        return getIsotropicLayout(nSeats, options.spanAngle);
+        return getIsotropicLayout(nSeats, options);
     }
     return getClassicLayout(nSeats, options);
 }
