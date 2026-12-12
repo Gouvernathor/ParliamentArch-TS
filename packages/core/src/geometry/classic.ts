@@ -14,10 +14,12 @@ import { DEFAULT_SPAN_ANGLE, type Row, type SeatLayout } from "./base.js";
  * 1 = (2*nRows - 1) *rowThickness
  * rowThickness = 1 / (2*nRows -1)
  */
+// TODO remove the export after removing the geometry export
 export function getRowThickness(nRows: number): number {
     return 1 / (2 * nRows - 1);
 }
 
+/** @deprecated will be removed */
 export function getMaxSeatRadius(nRows: number): number {
     return getRowThickness(nRows) / 2;
 }
@@ -36,7 +38,7 @@ export function getMaxSeatRadius(nRows: number): number {
  * The span angle divided by that angle, and rounded down to the closest integer,
  * is the number of seats fitting in the row.
  */
-export function getNSeats(rowArcRadius: number, maxSeatRadius: number, radianSpanAngle: number): number {
+function getNSeats(rowArcRadius: number, maxSeatRadius: number, radianSpanAngle: number): number {
     const radianSeatAngle = 2 * Math.asin(maxSeatRadius / rowArcRadius);
     return Math.floor(radianSpanAngle / radianSeatAngle);
 }
@@ -47,6 +49,7 @@ export function getNSeats(rowArcRadius: number, maxSeatRadius: number, radianSpa
  * @param rowThickness as returned by getRowThickness
  * @returns the radius of the circle crossing the center of each seat in the row
  */
+// TODO remove the export after removing the geometry export
 export function getRowArcRadius(rowIdx: number, rowThickness: number) {
     return .5 + rowIdx * rowThickness;
 }
@@ -57,6 +60,7 @@ export function getRowArcRadius(rowIdx: number, rowThickness: number) {
  * @returns an array of number of seats per row, from inner to outer.
  * The length of the array is nRows.
  */
+// TODO remove the export after removing the geometry export
 export function getRowsFromNRows(nRows: number, spanAngle = DEFAULT_SPAN_ANGLE): number[] {
     const thic = getRowThickness(nRows);
     const maxSeatRadius = thic / 2;
@@ -69,6 +73,7 @@ export function getRowsFromNRows(nRows: number, spanAngle = DEFAULT_SPAN_ANGLE):
 
 /**
  * Returns the minimal number of rows necessary to contain nSeats seats.
+ * @deprecated will be removed
  */
 export function getNRowsFromNSeats(nSeats: number, spanAngle = DEFAULT_SPAN_ANGLE): number {
     let nRows = 1;
