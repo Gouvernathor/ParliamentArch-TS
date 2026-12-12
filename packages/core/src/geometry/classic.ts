@@ -1,4 +1,4 @@
-import { DEFAULT_SPAN_ANGLE, type Row, type SeatLayout } from "./base.js";
+import { DEFAULT_SPAN_ANGLE, type PartialSeatLayout, type Row, type SeatLayout } from "./base.js";
 
 /**
  * Returns the thickness of a row in the same unit as the coordinates.
@@ -109,8 +109,8 @@ export function getClassicLayout(
     fillingStrategy: ClassicFillingStrategy,
 ): SeatLayout {
     const maxedRows = getMaxedRows(nSeats, minNRows, spanAngle);
-    const [maxSeatRadius, rows] = getActualRows(nSeats, maxedRows, fillingStrategy);
-    return { rows, maxSeatRadius, spanAngle };
+    const layout = getActualRows(nSeats, maxedRows, fillingStrategy);
+    return { ...layout, spanAngle };
 }
 
 function getMaxedRows(
@@ -130,7 +130,7 @@ function getActualRows(
     nSeats: number,
     maxedRows: readonly number[],
     fillingStrategy: ClassicFillingStrategy,
-): readonly [maxSeatRadius: number, readonly Row[]] {
+): PartialSeatLayout {
     let startingRow, seatsOnStartingRow;
     switch (fillingStrategy) {
         case "default":
@@ -195,5 +195,8 @@ function getActualRows(
         rows.push({ idx: rowIdx, radius: rowArcRadius, nSeats: nSeatsThisRow });
         attributedSeats += nSeatsThisRow;
     }
-    return [rowThicc / 2, rows];
+    return {
+        rows,
+        maxSeatRadius: rowThicc/2,
+    };
 }
