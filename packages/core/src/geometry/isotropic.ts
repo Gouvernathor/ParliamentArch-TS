@@ -121,13 +121,16 @@ function layOutRows(
     wholeSeatIncrement: number|null,
     radianSpanAngle: number,
 ): PartialSeatLayout|null {
-    const { nSeatsPerRow, innerRadiusInRowSpacings } = wholeSeatIncrement === null ?
-        planRowsWithFractionalSeatIncrement(nSeats, nRows, radianSpanAngle) :
-        planRowsWithWholeSeatIncrement(nSeats, nRows, wholeSeatIncrement, radianSpanAngle);
+    const innerFracNSeats = nSeats / nRows - radianSpanAngle * (nRows - 1) / 2;
+    const nSeatsPerRow = wholeSeatIncrement === null ?
+        planRowsWithFractionalSeatIncrement(nSeats, nRows, radianSpanAngle, innerFracNSeats) :
+        planRowsWithWholeSeatIncrement(nSeats, nRows, wholeSeatIncrement);
     if (nRows > 1 && nSeatsPerRow[0]! < 2) {
         return null;
     }
 
+    // TODO re-document the formula and trim the jsdocs of the functions after this one
+    const innerRadiusInRowSpacings = innerFracNSeats / radianSpanAngle;
     const rowSpacing = 1 / (innerRadiusInRowSpacings + nRows - .5);
     // measuring lengths in row spacings, rowToSeats puts the sᵢ seats of row i,
     // of radius maxSeatRadius, an angle (θ - 2α) / (sᵢ-1) apart, with α = asin(maxSeatRadius / rᵢ),
@@ -154,16 +157,6 @@ function layOutRows(
 }
 
 /**
- * The number of seats of each row from inner to outer, and the innermost row's radius in row
- * spacings. A row plan budgets each row's arc in row spacings: a fixed spacing between
- * neighboring seats, plus half a row spacing at each end.
- */
-interface RowPlan {
-    readonly nSeatsPerRow: readonly number[];
-    readonly innerRadiusInRowSpacings: number;
-}
-
-/**
  * With a whole seat increment k, row i has s₀ + k·i seats, or one more for the outermost rows
  * which get any leftover seats.
  * Row i gets an arc of about s₀ + k·i row spacings (exactly (s₀ + k·i - 1) · θ/k + 1),
@@ -175,20 +168,13 @@ function planRowsWithWholeSeatIncrement(
     nSeats: number,
     nRows: number,
     wholeSeatIncrement: number,
-    radianSpanAngle: number,
-): RowPlan {
+): readonly number[] {
     const nSeatsFromIncrements = wholeSeatIncrement * nRows * (nRows - 1) / 2;
     const nInnerRowSeats = Math.floor((nSeats - nSeatsFromIncrements) / nRows);
     const nLeftOverSeats = nSeats - nSeatsFromIncrements - nRows * nInnerRowSeats;
     const firstRowWithLeftOverSeats = nRows - nLeftOverSeats;
-    const nSeatsPerRow = Array.from({ length: nRows }, (_, i) =>
+    return Array.from({ length: nRows }, (_, i) =>
         nInnerRowSeats + wholeSeatIncrement * i + +(i >= firstRowWithLeftOverSeats));
-
-    const innerRadiusInRowSpacings = (nInnerRowSeats - 1) / wholeSeatIncrement + 1 / radianSpanAngle;
-    return {
-        nSeatsPerRow,
-        innerRadiusInRowSpacings,
-    };
 }
 
 /**
@@ -202,17 +188,11 @@ function planRowsWithFractionalSeatIncrement(
     nSeats: number,
     nRows: number,
     radianSpanAngle: number,
-): RowPlan {
-    const innerFracNSeats = nSeats / nRows - radianSpanAngle * (nRows - 1) / 2;
+    innerFracNSeats: number,
+): readonly number[] {
     const fNSeats = Array.from({ length: nRows }, (_, i) =>
         innerFracNSeats + radianSpanAngle * i);
-    const nSeatsPerRow = apportionQuotaCappedWebster(nSeats, fNSeats);
-
-    const innerRadiusInRowSpacings = innerFracNSeats / radianSpanAngle;
-    return {
-        nSeatsPerRow,
-        innerRadiusInRowSpacings,
-    };
+    return apportionQuotaCappedWebster(nSeats, fNSeats);
 }
 
 /**
