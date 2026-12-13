@@ -180,10 +180,13 @@ function planRowsWithWholeSeatIncrement(
     const nInnerRowSeats = Math.floor((nSeats - nSeatsFromIncrements) / nRows);
     const nLeftOverSeats = nSeats - nSeatsFromIncrements - nRows * nInnerRowSeats;
     const firstRowWithLeftOverSeats = nRows - nLeftOverSeats;
+    const nSeatsPerRow = Array.from({ length: nRows }, (_, i) =>
+        nInnerRowSeats + wholeSeatIncrement * i + +(i >= firstRowWithLeftOverSeats));
+
+    const innerRadiusInRowSpacings = (nInnerRowSeats - 1) / wholeSeatIncrement + 1 / radianSpanAngle;
     return {
-        nSeatsPerRow: Array.from({ length: nRows }, (_, i) =>
-            nInnerRowSeats + wholeSeatIncrement * i + +(i >= firstRowWithLeftOverSeats)),
-        innerRadiusInRowSpacings: (nInnerRowSeats - 1) / wholeSeatIncrement + 1 / radianSpanAngle,
+        nSeatsPerRow,
+        innerRadiusInRowSpacings,
     };
 }
 
@@ -200,10 +203,14 @@ function planRowsWithFractionalSeatIncrement(
     radianSpanAngle: number,
 ): RowPlan {
     const innerEntitlement = nSeats / nRows - radianSpanAngle * (nRows - 1) / 2;
-    const entitlements = Array.from({ length: nRows }, (_, i) => innerEntitlement + radianSpanAngle * i);
+    const entitlements = Array.from({ length: nRows }, (_, i) =>
+        innerEntitlement + radianSpanAngle * i);
+    const nSeatsPerRow = apportionQuotaCappedWebster(nSeats, entitlements);
+
+    const innerRadiusInRowSpacings = innerEntitlement / radianSpanAngle;
     return {
-        nSeatsPerRow: apportionQuotaCappedWebster(nSeats, entitlements),
-        innerRadiusInRowSpacings: innerEntitlement / radianSpanAngle,
+        nSeatsPerRow,
+        innerRadiusInRowSpacings,
     };
 }
 
