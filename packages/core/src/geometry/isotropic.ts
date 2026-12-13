@@ -210,6 +210,8 @@ function planRowsWithFractionalSeatIncrement(
 /**
  * Each row gets its entitlement rounded down, and the leftover seats go one each to the rows
  * maximizing the Webster quotient, eᵢ / (2⌊eᵢ⌋ + 1).
+ * @param entitlements the sum must be equal to nSeats
+ * (otherwise the floor operation is incorrect)
  */
 function apportionQuotaCappedWebster(
     nSeats: number,
