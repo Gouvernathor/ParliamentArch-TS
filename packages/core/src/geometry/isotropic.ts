@@ -165,8 +165,9 @@ interface RowPlan {
 
 /**
  * With a whole seat increment k, row i has s₀ + k·i seats, or one more for the outermost rows
- * which get any leftover seats. Row i gets an arc of about s₀ + k·i row spacings (exactly
- * (s₀ + k·i - 1) · θ/k + 1), so one more row spacing of radius makes room for k more seats.
+ * which get any leftover seats.
+ * Row i gets an arc of about s₀ + k·i row spacings (exactly (s₀ + k·i - 1) · θ/k + 1),
+ * so one more row spacing of radius makes room for k more seats.
  * The innermost row never gets a leftover seat, so r₀ = (s₀ - 1) / k + 1/θ. The rows with
  * a leftover seat are a little tighter, which maxSeatRadius accounts for.
  */
@@ -191,23 +192,23 @@ function planRowsWithWholeSeatIncrement(
 }
 
 /**
- * Without a whole seat increment, row i is entitled to eᵢ = e₀ + θ·i seats, the entitlements
- * summing to nSeats. Row i gets an arc of eᵢ row spacings, so one more row spacing of radius
+ * Without a whole seat increment, row i is entitled to eᵢ = e₀ + θ·i theoretical fractional seats.
+ * Row i gets an arc of eᵢ row spacings, so one more row spacing of radius
  * makes room for θ more seats, and r₀ = e₀ / θ, so the radii don't depend on the rounding.
- * Each row's number of seats is its entitlement rounded down or up, and the rows rounded up
- * are a little tighter, which maxSeatRadius accounts for.
+ * Each row's number of seats is its fractional number of seats rounded down or up,
+ * and the rows rounded up are a little tighter, which maxSeatRadius accounts for.
  */
 function planRowsWithFractionalSeatIncrement(
     nSeats: number,
     nRows: number,
     radianSpanAngle: number,
 ): RowPlan {
-    const innerEntitlement = nSeats / nRows - radianSpanAngle * (nRows - 1) / 2;
-    const entitlements = Array.from({ length: nRows }, (_, i) =>
-        innerEntitlement + radianSpanAngle * i);
-    const nSeatsPerRow = apportionQuotaCappedWebster(nSeats, entitlements);
+    const innerFracNSeats = nSeats / nRows - radianSpanAngle * (nRows - 1) / 2;
+    const fNSeats = Array.from({ length: nRows }, (_, i) =>
+        innerFracNSeats + radianSpanAngle * i);
+    const nSeatsPerRow = apportionQuotaCappedWebster(nSeats, fNSeats);
 
-    const innerRadiusInRowSpacings = innerEntitlement / radianSpanAngle;
+    const innerRadiusInRowSpacings = innerFracNSeats / radianSpanAngle;
     return {
         nSeatsPerRow,
         innerRadiusInRowSpacings,
@@ -215,18 +216,18 @@ function planRowsWithFractionalSeatIncrement(
 }
 
 /**
- * Each row gets its entitlement rounded down, and the leftover seats go one each to the rows
+ * Each row gets its quota rounded down, and the leftover seats go one each to the rows
  * maximizing the Webster quotient, eᵢ / (2⌊eᵢ⌋ + 1).
- * @param entitlements the sum must be equal to nSeats
+ * @param fNSeats the sum must be equal to nSeats
  * (otherwise the floor operation is incorrect)
  */
 function apportionQuotaCappedWebster(
     nSeats: number,
-    entitlements: readonly number[],
+    fNSeats: readonly number[],
 ): number[] {
-    const counts = entitlements.map(Math.floor);
+    const counts = fNSeats.map(Math.floor);
     const nLeftOverSeats = nSeats - counts.reduce((a, b) => a + b, 0);
-    entitlements.map((e, i) => [i, e / (2*counts[i]! + 1)] as const)
+    fNSeats.map((e, i) => [i, e / (2*counts[i]! + 1)] as const)
         .sort(([, wa], [, wb]) => wb - wa)
         .slice(0, nLeftOverSeats)
         .forEach(([i]) => counts[i]!++);
