@@ -131,24 +131,29 @@ function layOutRows(
 
     // TODO re-document the formula and trim the jsdocs of the functions after this one
     const innerRadiusInRowSpacings = innerFracNSeats / radianSpanAngle;
-    const rowSpacing = 1 / (innerRadiusInRowSpacings + nRows - .5);
     // measuring lengths in row spacings, rowToSeats puts the sᵢ seats of row i,
     // of radius maxSeatRadius, an angle (θ - 2α) / (sᵢ-1) apart, with α = asin(maxSeatRadius / rᵢ),
     // so they don't overlap if rᵢ sin((θ - 2α) / (2(sᵢ-1))) ≥ maxSeatRadius,
     // that is if maxSeatRadius ≤ rᵢ sin(θ / 2sᵢ)
     let maxSeatRadiusInRowSpacings = .5;
-    const rows = nSeatsPerRow.map((nSeats, idx) => {
+    const rowRadii = nSeatsPerRow.map((nSeats, idx) => {
         const radiusInRowSpacings = innerRadiusInRowSpacings + idx;
+
         const bound = nSeats > 1 ?
             radiusInRowSpacings * Math.sin(radianSpanAngle / (2*nSeats)) :
             radiusInRowSpacings;
         if (bound < maxSeatRadiusInRowSpacings) maxSeatRadiusInRowSpacings = bound;
-        return {
-            nSeats,
-            idx,
-            radius: radiusInRowSpacings * rowSpacing,
-        };
+
+        return radiusInRowSpacings;
     });
+
+    const rowSpacing = 1 / (innerRadiusInRowSpacings + nRows - 1 + maxSeatRadiusInRowSpacings);
+
+    const rows = rowRadii.map((radiusInRowSpacings, idx) => ({
+        nSeats: nSeatsPerRow[idx]!,
+        idx,
+        radius: radiusInRowSpacings * rowSpacing,
+    }));
 
     return {
         rows,
